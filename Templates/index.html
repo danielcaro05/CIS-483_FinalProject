@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Soccer Player Identifier</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        .drop-zone {
+            width: 300px;
+            height: 150px;
+            border: 2px dashed #aaa;
+            border-radius: 10px;
+            line-height: 150px;
+            color: #aaa;
+            margin: 20px auto;
+        }
+
+        .drop-zone.dragover {
+            border-color: #000;
+            color: #000;
+        }
+
+        img {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>⚽ Drag & Drop Player Image</h2>
+
+<form method="POST" enctype="multipart/form-data" id="uploadForm">
+    <div class="drop-zone" id="drop-zone">
+        Drop image here or click
+    </div>
+    <input type="file" name="file" id="fileInput" hidden>
+</form>
+
+
+<form method="POST">
+    <input type="text" name="image_url" placeholder="Paste image URL here">
+    <button type="submit">Use URL</button>
+</form>
+
+{% if results %}
+    <h3>Top 5 Predictions:</h3>
+    <ol style="list-style-type: none; padding: 0;">
+        {% for name, conf in results %}
+            <li>{{ name }} - {{ conf }}%</li>
+        {% endfor %}
+    </ol>
+
+    <img src="{{ filename }}" width="400">
+{% endif %}
+
+{% if examples %}
+    <h3>Pictures of the Predicted Player ({{ top_player }}):</h3>
+    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+        {% for img in examples %}
+            <img src="{{ img }}">
+        {% endfor %}
+    </div>
+{% endif %}
+
+<script>
+const dropZone = document.getElementById("drop-zone");
+const fileInput = document.getElementById("fileInput");
+const form = document.getElementById("uploadForm");
+
+// Click upload
+dropZone.addEventListener("click", () => fileInput.click());
+
+// Drag over
+dropZone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropZone.classList.add("dragover");
+});
+
+// Drag leave
+dropZone.addEventListener("dragleave", () => {
+    dropZone.classList.remove("dragover");
+});
+
+// Drop
+dropZone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropZone.classList.remove("dragover");
+
+    const files = e.dataTransfer.files;
+    fileInput.files = files;
+    form.submit();
+});
+
+// File select
+fileInput.addEventListener("change", () => {
+    form.submit();
+});
+
+
+// 🔥 PASTE FROM CLIPBOARD (Ctrl+V)
+document.addEventListener("paste", (e) => {
+    const items = e.clipboardData.items;
+
+    for (let item of items) {
+        if (item.type.indexOf("image") !== -1) {
+            const blob = item.getAsFile();
+
+            const dt = new DataTransfer();
+            dt.items.add(blob);
+            fileInput.files = dt.files;
+
+            form.submit();
+        }
+    }
+});
+</script>
+
+</body>
+</html>
